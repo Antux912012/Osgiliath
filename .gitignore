@@ -3,7 +3,7 @@
 *.exe
 *.out
 *.test
-crm-server
+/crm-server
 
 # Frontend dependencies & build
 web/node_modules/
