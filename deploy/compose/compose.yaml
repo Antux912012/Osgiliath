@@ -1,0 +1,104 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Antonio De Gaetano
+
+services:
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 64m
+    depends_on:
+      - osgiliath
+
+  postgres:
+    image: docker.io/pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: osgiliath
+      POSTGRES_USER: osgiliath
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-osgiliath_dev_change_me}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=128MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - maintenance_work_mem=32MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - max_connections=50
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U osgiliath -d osgiliath"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 384m
+
+  redis:
+    image: docker.io/library/redis:7-alpine
+    profiles: ["redis"]
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --maxmemory
+      - 64mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ""
+    mem_limit: 96m
+
+  osgiliath:
+    build:
+      context: ../..
+      dockerfile: Containerfile
+    image: ghcr.io/antux912012/osgiliath:latest
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    environment:
+      GOMEMLIMIT: 256MiB
+      GOGC: "50"
+      OSGILIATH_LISTEN_ADDR: ":8080"
+      OSGILIATH_DATABASE_URL: postgres://osgiliath:${POSTGRES_PASSWORD:-osgiliath_dev_change_me}@postgres:5432/osgiliath?sslmode=disable
+      OSGILIATH_REDIS_URL: ${OSGILIATH_REDIS_URL:-}
+      OSGILIATH_OLLAMA_URL: http://ollama:11434
+      OSGILIATH_MASTER_KEY: ${OSGILIATH_MASTER_KEY:-0123456789abcdef0123456789abcdef}
+    volumes:
+      - osgiliath_data:/var/lib/osgiliath
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ollama:
+    image: docker.io/ollama/ollama:latest
+    profiles: ["local-ai"]
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    mem_limit: 4096m
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pg_data:
+  osgiliath_data:
+  ollama_data:

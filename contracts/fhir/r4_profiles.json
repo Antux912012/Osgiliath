@@ -1,0 +1,38 @@
+{
+  "fhirVersion": "4.0.1",
+  "basePath": "/fhir/r4",
+  "resources": {
+    "Patient": {
+      "requiredFields": ["resourceType", "id", "name"],
+      "safeHarborRedact": ["name", "telecom", "address", "birthDate", "identifier"]
+    },
+    "Practitioner": {
+      "requiredFields": ["resourceType", "id", "name"]
+    },
+    "Appointment": {
+      "requiredFields": ["resourceType", "id", "status", "start", "end", "participant"]
+    },
+    "Schedule": {
+      "requiredFields": ["resourceType", "id", "actor"]
+    },
+    "Slot": {
+      "requiredFields": ["resourceType", "id", "schedule", "status", "start", "end"]
+    },
+    "Encounter": {
+      "requiredFields": ["resourceType", "id", "status", "class", "subject"]
+    },
+    "Observation": {
+      "requiredFields": ["resourceType", "id", "status", "code", "subject", "valueQuantity", "interpretation", "referenceRange"],
+      "minimumNecessaryExcludeRoles": ["receptionist", "scheduling_bot"]
+    },
+    "MedicationRequest": {
+      "requiredFields": ["resourceType", "id", "status", "intent", "medicationCodeableConcept", "subject"]
+    },
+    "AllergyIntolerance": {
+      "requiredFields": ["resourceType", "id", "clinicalStatus", "code", "patient"]
+    },
+    "Consent": {
+      "requiredFields": ["resourceType", "id", "status", "scope", "patient"]
+    }
+  }
+}

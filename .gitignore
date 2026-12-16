@@ -1,0 +1,18 @@
+# Binaries & build artifacts
+/tmp/
+*.exe
+*.out
+*.test
+crm-server
+
+# Frontend dependencies & build
+web/node_modules/
+web/dist/
+
+# Local encrypted DBs & secrets
+*.db
+*.sqlite
+*.sqlite3
+*.enc
+.env
+.env.*

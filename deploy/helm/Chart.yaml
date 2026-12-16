@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Antonio De Gaetano
+
+apiVersion: v2
+name: osgiliath
+description: Low-RAM agentic CRM and clinical platform for Kubernetes.
+type: application
+version: 0.0.1
+appVersion: "4.0.0"
+keywords:
+  - crm
+  - fhir
+  - agentic-ai
+  - mcp
+  - low-ram
+maintainers:
+  - name: Antonio De Gaetano

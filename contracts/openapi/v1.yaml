@@ -1,0 +1,260 @@
+openapi: 3.1.0
+info:
+  title: Osgiliath Agentic CRM & Clinical Platform API
+  version: 4.0.0
+  license:
+    name: MIT
+paths:
+  /api/v1/health:
+    get:
+      summary: Check server, database, and Redis status
+      responses:
+        "200":
+          description: System health status
+  /api/v1/auth/login:
+    post:
+      summary: Sign in with email and password or passkey
+      responses:
+        "200":
+          description: Session token and user profile
+  /api/v1/cases:
+    get:
+      summary: List tenant cases or clinical encounters
+      responses:
+        "200":
+          description: Paged case list
+    post:
+      summary: Create a new case or clinical encounter
+      responses:
+        "201":
+          description: Created case
+  /api/v1/cases/{id}:
+    patch:
+      summary: Update case status, assignee, or SLA state
+      responses:
+        "200":
+          description: Updated case
+  /api/v1/pipeline/stages:
+    get:
+      summary: List sales pipeline stages or care pathways
+      responses:
+        "200":
+          description: Pipeline stages
+  /api/v1/calendar/events:
+    get:
+      summary: List synced calendar appointments
+      responses:
+        "200":
+          description: Appointment list
+    post:
+      summary: Book an appointment with distributed lock
+      responses:
+        "201":
+          description: Created appointment
+  /api/v1/agentic/harnesses:
+    get:
+      summary: Discover local and cloud AI harnesses
+      responses:
+        "200":
+          description: Harness list
+  /api/v1/agentic/copilot:
+    post:
+      summary: Run Co-Pilot or autonomous bot action with PII/PHI scrubbing
+      responses:
+        "200":
+          description: Grounded response with RAG citations
+  /api/v1/agentic/hitl:
+    get:
+      summary: List pending human-in-the-loop approvals
+      responses:
+        "200":
+          description: Pending approvals
+  /api/v1/qa/score:
+    post:
+      summary: Score an interaction against a BPO or clinical rubric
+      responses:
+        "200":
+          description: QA score and CSAT trigger
+  /api/v1/system/databases:
+    get:
+      summary: List supported database connectors and Redis cache state
+      responses:
+        "200":
+          description: Connector statuses
+    post:
+      summary: Test or register a database or Redis connection
+      responses:
+        "200":
+          description: Connection test result
+  /api/v1/clinical/break-glass:
+    post:
+      summary: Activate audited emergency chart access
+      responses:
+        "200":
+          description: Temporary break-glass token
+  /api/v1/clinical/export/safe-harbor:
+    get:
+      summary: Export HIPAA Safe Harbor de-identified dataset
+      responses:
+        "200":
+          description: Streaming NDJSON export
+  /api/v1/compliance/dsar:
+    post:
+      summary: Export or crypto-shred a data subject record
+      responses:
+        "200":
+          description: DSAR package or shred receipt
+  /api/v1/telephony/status:
+    get:
+      summary: Read WebRTC/SIP gateway and auto-catch status
+      responses:
+        "200":
+          description: Telephony status
+  /api/v1/plugins:
+    get:
+      summary: List sandboxed WASM plugins and workplace connectors
+      responses:
+        "200":
+          description: Plugin list
+  /api/v1/admin/login:
+    post:
+      summary: Sign in to the Admin Control Panel
+      responses:
+        "200":
+          description: Admin session token
+        "401":
+          description: Invalid admin credentials
+  /api/v1/admin/flags:
+    get:
+      summary: Read tenant industry feature flags
+      responses:
+        "200":
+          description: Feature flag map
+    put:
+      summary: Update tenant industry feature flags
+      responses:
+        "200":
+          description: Updated feature flag map
+  /api/v1/marketing/campaigns:
+    get:
+      summary: List marketing campaigns and delivery metrics
+      responses:
+        "200":
+          description: Campaign list
+    post:
+      summary: Create or update a marketing campaign
+      responses:
+        "201":
+          description: Saved campaign
+  /api/v1/livechat/sessions:
+    get:
+      summary: List active omnichannel live chat sessions
+      responses:
+        "200":
+          description: Live chat session list
+    post:
+      summary: Send an outbound live chat message
+      responses:
+        "201":
+          description: Dispatched message
+  /api/v1/webhooks/inbound/{channel}:
+    post:
+      summary: Receive inbound messages from WhatsApp, Viber, Telegram, or WeChat
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [whatsapp, viber, telegram, wechat]
+      responses:
+        "202":
+          description: Inbound event accepted
+  /api/v1/webhooks/dlq:
+    get:
+      summary: List failed webhook events in dead-letter queue
+      responses:
+        "200":
+          description: Dead-letter queue entries
+    post:
+      summary: Replay a failed webhook event from dead-letter queue
+      responses:
+        "200":
+          description: Replay scheduled
+  /api/v1/pnr/{locator}:
+    get:
+      summary: Fetch GDS PNR record and flight segments
+      parameters:
+        - name: locator
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: PNR summary and segments
+  /api/v1/pnr/{locator}/rebook:
+    post:
+      summary: Rebook a disrupted PNR flight segment
+      parameters:
+        - name: locator
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated PNR with rebooked segment
+  /api/v1/disruptions/evaluate:
+    post:
+      summary: Evaluate flight disruption and EU261 compensation eligibility
+      responses:
+        "200":
+          description: EU261 eligibility and compensation result
+  /api/v1/cases/{id}/presence:
+    get:
+      summary: List agents currently viewing a case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Active agent presence list
+    post:
+      summary: Register agent presence heartbeat on a case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Updated presence state
+  /api/v1/cases/{id}/merge:
+    post:
+      summary: Merge duplicate cases into a target case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Merged case record
+  /api/v1/cases/{id}/split:
+    post:
+      summary: Split selected timeline events into a new case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Newly created split case

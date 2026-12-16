@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Antonio De Gaetano
+
+{{- if .Values.pgbackrest.enabled }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-pgbackrest
+  labels:
+    app.kubernetes.io/name: osgiliath-pgbackrest
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  schedule: {{ .Values.pgbackrest.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: OnFailure
+          securityContext:
+            {{- toYaml .Values.podSecurityContext | nindent 12 }}
+          containers:
+            - name: pgbackrest
+              image: "{{ .Values.pgbackrest.image.repository }}:{{ .Values.pgbackrest.image.tag }}"
+              args:
+                - "pgbackrest"
+                - "--stanza={{ .Values.pgbackrest.stanza }}"
+                - "backup"
+              securityContext:
+                {{- toYaml .Values.securityContext | nindent 16 }}
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+                - name: repo
+                  mountPath: {{ .Values.pgbackrest.repoPath }}
+          volumes:
+            - name: tmp
+              emptyDir:
+                sizeLimit: 32Mi
+            - name: repo
+              emptyDir:
+                sizeLimit: 1Gi
+{{- end }}

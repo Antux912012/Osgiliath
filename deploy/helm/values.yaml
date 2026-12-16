@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Antonio De Gaetano
+
+replicaCount: 1
+
+image:
+  repository: ghcr.io/antux912012/osgiliath
+  pullPolicy: IfNotPresent
+  tag: "4.0.0"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+env:
+  GOMEMLIMIT: "256MiB"
+  GOGC: "50"
+  OSGILIATH_LISTEN_ADDR: ":8080"
+  OSGILIATH_DATABASE_URL: ""
+  OSGILIATH_REDIS_URL: ""
+
+secretRef: ""
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: 80
+
+networkPolicy:
+  enabled: true
+  postgresPort: 5432
+  redisPort: 6379
+  vllmPort: 8000
+
+pgbackrest:
+  enabled: false
+  image:
+    repository: docker.io/pgbackrest/pgbackrest
+    tag: "2.53"
+  schedule: "0 2 * * *"
+  stanza: osgiliath
+  repoPath: /var/lib/pgbackrest
+
+vllm:
+  enabled: false
+  image:
+    repository: docker.io/vllm/vllm-openai
+    tag: "latest"
+  model: "meta-llama/Llama-3.1-8B-Instruct"
+  gpuCount: 1
+  nodeSelector:
+    accelerator: nvidia-gpu
+  resources:
+    requests:
+      cpu: "2"
+      memory: 8Gi
+    limits:
+      cpu: "4"
+      memory: 16Gi

@@ -1,0 +1,64 @@
+{
+  "protocolVersion": "2024-11-05",
+  "serverInfo": {
+    "name": "osgiliath-mcp",
+    "version": "4.0.0"
+  },
+  "tools": [
+    {
+      "name": "cases_list",
+      "description": "List tenant cases or patient intakes with minimum-necessary RBAC.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": { "type": "string" },
+          "status": { "type": "string" },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+        },
+        "required": ["tenant_id"]
+      }
+    },
+    {
+      "name": "calendar_free_busy",
+      "description": "Check free and busy slots across CRM, Outlook, Google, and CalDAV.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": { "type": "string" },
+          "resource_id": { "type": "string" },
+          "start_iso": { "type": "string" },
+          "end_iso": { "type": "string" }
+        },
+        "required": ["tenant_id", "start_iso", "end_iso"]
+      }
+    },
+    {
+      "name": "calendar_book_appointment",
+      "description": "Book an appointment using a distributed lock to prevent double-booking.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": { "type": "string" },
+          "resource_id": { "type": "string" },
+          "subject_id": { "type": "string" },
+          "start_iso": { "type": "string" },
+          "end_iso": { "type": "string" },
+          "idempotency_key": { "type": "string" }
+        },
+        "required": ["tenant_id", "resource_id", "start_iso", "end_iso", "idempotency_key"]
+      }
+    },
+    {
+      "name": "rag_search",
+      "description": "Search hybrid vector and BM25 knowledge base with verified citations.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tenant_id": { "type": "string" },
+          "query": { "type": "string" }
+        },
+        "required": ["tenant_id", "query"]
+      }
+    }
+  ]
+}
