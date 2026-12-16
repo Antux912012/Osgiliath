@@ -173,10 +173,16 @@ func (s *FHIRStore) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	role := r.Header.Get("X-Role")
 	bgToken := r.Header.Get("X-Break-Glass-Token")
 	hasBreakGlass := s.breakGlass != nil && bgToken != "" && s.breakGlass.Validate(bgToken)
-	if !hasBreakGlass && role != "" {
-		if err := CheckMinimumNecessary(role, resourceType); err != nil {
-			writeOperationOutcome(w, http.StatusForbidden, err.Error())
-			return
+	if !hasBreakGlass {
+		effectiveRole := role
+		if effectiveRole == "" && resourceType == "Observation" {
+			effectiveRole = "anonymous"
+		}
+		if effectiveRole != "" {
+			if err := CheckMinimumNecessary(effectiveRole, resourceType); err != nil {
+				writeOperationOutcome(w, http.StatusForbidden, err.Error())
+				return
+			}
 		}
 	}
 

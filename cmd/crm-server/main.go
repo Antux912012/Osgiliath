@@ -249,6 +249,40 @@ func buildMux(d *serverDeps) *http.ServeMux {
 		writeJSON(w, http.StatusCreated, split)
 	})
 
+	mux.HandleFunc("POST /api/v1/cases/route", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			TenantID string               `json:"tenant_id"`
+			CaseID   string               `json:"case_id"`
+			Agents   []cases.AgentProfile `json:"agents"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 128*1024)).Decode(&req); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "Invalid route payload."})
+			return
+		}
+		if req.TenantID == "" {
+			req.TenantID = tenantFromRequest(r)
+		}
+		c, err := d.caseStore.Get(r.Context(), req.TenantID, req.CaseID)
+		if err != nil {
+			writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+			return
+		}
+		agent, err := cases.RouteCase(r.Context(), c, req.Agents, time.Now().UTC())
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		updated, err := d.caseStore.Update(r.Context(), req.TenantID, req.CaseID, cases.CasePatch{
+			AssignedActorID: &agent.ID,
+			ActorType:       &agent.ActorType,
+		})
+		if err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"case": updated, "agent": agent})
+	})
+
 	mux.HandleFunc("POST /api/v1/cases/bulk-reassign", func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			TenantID   string   `json:"tenant_id"`
